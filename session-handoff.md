@@ -1,3 +1,8 @@
+# Bàn giao phiên – 10/12/2026
+
+## Phiên 10/12/2026
+- feat-011 màu luân phiên theo ngày đọc (ảnh dạng Bảng), `dayParity()`; `./init.sh` ĐẠT (thêm mục kiểm tra điểm ảnh).
+
 # Bàn giao phiên – 27/11/2026
 
 ## Current Objective (mục tiêu)

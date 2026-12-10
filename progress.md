@@ -1,11 +1,12 @@
 # Tiến độ – Đọc KT Hằng Ngày (web)
 
 ## Current State (hiện trạng)
-- Last Updated: 27/11/2026
+- Last Updated: 10/12/2026
 - Feature đang làm: không (feat-001…008 xong; feat-009, feat-010 bị chặn vì bản quyền)
-- Bản đang phát hành: sw `dkt-v12`, WEB_UPDATED "26/11/2026 (bản 4)"
+- Bản đang phát hành: sw `dkt-v13`, WEB_UPDATED "10/12/2026"
 
 ## Đã xong
+- feat-011 Màu luân phiên theo ngày đọc trên ảnh dạng Bảng (sw dkt-v13, WEB_UPDATED 10/12/2026)
 - Cách đọc (cuộn dọc, tối đa 4 ngôn ngữ, nhãn) – commit 8acf372
 - Harness: feature_list.json, progress.md, session-handoff.md, init.sh, tests/smoke.py
 

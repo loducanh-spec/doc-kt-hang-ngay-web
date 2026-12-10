@@ -116,6 +116,20 @@ with sync_playwright() as p:
         check(pg.evaluate("document.querySelectorAll('#pgT em.s2').length") > 0, 'tải lại: lật trang hiện bản phụ')
         check(not errs, 'không có lỗi JavaScript', errs[:3])
         pg.close()
+    # Màu luân phiên theo ngày đọc (ảnh dạng Bảng): ngày 1,3,5… màu 1; ngày 2,4… màu 2; ngày nghỉ không tính
+    print('== Màu luân phiên ảnh dạng Bảng')
+    pg = br.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    lg = {k: {'c': 1, 'ch': list(range(a, b)), 't': 1} for k, (a, b) in {'2026-11-28': (1150, 1189), '2026-12-05': (0, 8), '2026-12-06': (8, 17), '2026-12-08': (17, 24), '2026-12-09': (24, 33)}.items()}
+    plan = {'goal': 4, 'start': '2026-01-01', 'pos': 33, 'log': lg, 'plans': {}, 'rounds': [{'y': 2026, 'n': 1, 'd': '2026-11-28'}], 'speed': 1200, 'rc': 0}
+    pg.goto(URL); pg.evaluate("p=>{localStorage.clear();localStorage.setItem('dkt.plan',p)}", json.dumps(plan)); pg.reload(); pg.wait_for_timeout(2500)
+    pg.click('[data-h=report]'); pg.wait_for_timeout(300); pg.click('#hShareAll'); pg.wait_for_timeout(300)
+    pg.click('#hModal [data-st=table]'); pg.click('#hModal [data-a=ok]'); pg.wait_for_timeout(2000)
+    # ô đoạn 1, 9, 18, 25 của Sáng-thế Ký: tọa độ theo shareTable (M=20, TT=76, NW=128, CW=31, CH=27, PER=22)
+    px = pg.evaluate("""(async()=>{const i=document.querySelector('#hModal img');await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+      const x=c.getContext('2d');x.drawImage(i,0,0);const at=k=>{const cx=20+128+(k%22)*31+5,cy=96+Math.floor(k/22)*27+5;return Array.from(x.getImageData(cx,cy,1,1).data.slice(0,3)).join(',')};
+      return [0,8,17,24,33].map(at)})()""")
+    check(px[0] == px[2] and px[1] == px[3] and px[0] != px[1] and px[4] == '255,255,255', 'ngày đọc 1/3 cùng màu, 2/4 màu kia, ngày nghỉ không tính, chưa đọc màu trắng', px)
+    check(not errs, 'không có lỗi JavaScript (màu luân phiên)', errs[:3]); pg.close()
     br.close()
 srv.shutdown()
 print('\nKẾT QUẢ:', 'ĐẠT' if not FAIL else f'{len(FAIL)} mục lỗi: ' + '; '.join(FAIL))
