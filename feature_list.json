@@ -110,6 +110,16 @@
       ],
       "status": "done",
       "evidence": "smoke: điểm ảnh ô đoạn ngày 1/3 cùng màu, 2/4 màu kia, chưa đọc màu trắng"
+    },
+    {
+      "id": "feat-012",
+      "name": "iOS: bỏ chữ thừa khi chia sẻ ảnh",
+      "description": "navigator.share chỉ gửi file, không gửi title (iOS gửi title thành tin nhắn 'Báo cáo đọc Kinh Thánh')",
+      "dependencies": [
+        "feat-004"
+      ],
+      "status": "done",
+      "evidence": "smoke: kiểm tra tĩnh navigator.share không có title/text; cần David thử lại trên iPhone"
     }
   ]
 }

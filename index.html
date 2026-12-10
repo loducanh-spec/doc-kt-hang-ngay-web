@@ -1117,7 +1117,7 @@ async function renderAbout(){
       <dt>Tính năng</dt><dd><small>Lật trang cong giấy · tô 4 màu và ghi chú · tìm kiếm có dấu/không dấu · đọc thành tiếng (chạy nền trên Android) · 3 nền màu · lịch sử đọc · sao lưu, đồng bộ.</small></dd>
     </dl></div>`;
 }
-const WEB_UPDATED='10/12/2026';
+const WEB_UPDATED='10/12/2026 (bản 2)';
 
 /* ---------- Nút Back của Android ---------- */
 if(AppP)AppP.addListener('backButton',()=>{
@@ -1449,7 +1449,7 @@ async function deliverImg(cv,name){
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=blob&&new File([blob],name,{type:'image/png'});
     const can=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
     showModal(`<img src="${url}" alt="Ảnh báo cáo"><p class="lbl">Nhấn giữ ảnh rồi chọn "Lưu vào Ảnh".${can?' Hoặc bấm Chia sẻ để gửi vào nhóm Telegram, Zalo.':''}</p>${can?'<button class="hbtn or" data-a="share">Chia sẻ…</button>':''}<button class="hbtn" data-a="x">Đóng</button>`,{
-      share:()=>{navigator.share({files:[file],title:'Báo cáo đọc Kinh Thánh'}).catch(e=>{if(!/abort|cancel/i.test(String(e&&e.name)+String(e&&e.message)))toast('Không chia sẻ được: '+(e&&e.message||e))})},
+      share:()=>{navigator.share({files:[file]}).catch(e=>{if(!/abort|cancel/i.test(String(e&&e.name)+String(e&&e.message)))toast('Không chia sẻ được: '+(e&&e.message||e))})},
       x:hideModal});
   }
 }

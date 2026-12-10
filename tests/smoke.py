@@ -29,6 +29,8 @@ r = subprocess.run(['node', '/tmp/_dkt_check.js'], capture_output=True, text=Tru
 check(r.returncode == 0, 'JS trong index.html đúng cú pháp', r.stderr[:200])
 sw = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
 check(re.search(r"VER='dkt-v\d+'", sw) is not None, 'sw.js có VER dkt-vN')
+shares = re.findall(r'navigator\.share\((\{[^)]*\})\)', html)
+check(shares and all('title' not in x and 'text' not in x for x in shares), 'chia sẻ ảnh trên web không kèm title/text (iOS gửi thành tin nhắn chữ thừa)', shares)
 files = json.loads(re.search(r'const FILES=(\[.*?\]);', sw).group(1))
 missing = [f for f in files if f != './' and not os.path.exists(os.path.join(ROOT, f))]
 check(not missing, 'mọi file trong sw.js FILES đều tồn tại', missing)
@@ -121,7 +123,9 @@ with sync_playwright() as p:
     pg = br.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     lg = {k: {'c': 1, 'ch': list(range(a, b)), 't': 1} for k, (a, b) in {'2026-11-28': (1150, 1189), '2026-12-05': (0, 8), '2026-12-06': (8, 17), '2026-12-08': (17, 24), '2026-12-09': (24, 33)}.items()}
     plan = {'goal': 4, 'start': '2026-01-01', 'pos': 33, 'log': lg, 'plans': {}, 'rounds': [{'y': 2026, 'n': 1, 'd': '2026-11-28'}], 'speed': 1200, 'rc': 0}
-    pg.goto(URL); pg.evaluate("p=>{localStorage.clear();localStorage.setItem('dkt.plan',p)}", json.dumps(plan)); pg.reload(); pg.wait_for_timeout(2500)
+    # ghi dữ liệu mẫu từ một trang tĩnh cùng tên miền (README.md), tránh app đang mở lưu đè khi tải lại
+    pg.goto(URL.replace('index.html', 'README.md')); pg.evaluate("p=>{localStorage.clear();localStorage.setItem('dkt.plan',p)}", json.dumps(plan))
+    pg.goto(URL); pg.wait_for_timeout(2500)
     pg.click('[data-h=report]'); pg.wait_for_timeout(300); pg.click('#hShareAll'); pg.wait_for_timeout(300)
     pg.click('#hModal [data-st=table]'); pg.click('#hModal [data-a=ok]'); pg.wait_for_timeout(2000)
     # ô đoạn 1, 9, 18, 25 của Sáng-thế Ký: tọa độ theo shareTable (M=20, TT=76, NW=128, CW=31, CH=27, PER=22)
