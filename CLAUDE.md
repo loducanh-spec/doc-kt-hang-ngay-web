@@ -36,6 +36,10 @@ Có **tài khoản thành viên** (email/mật khẩu): mỗi người một k�
 - Từ ngữ: Kinh Thánh 1925 gọi chương là **đoạn**; giao diện kế hoạch dùng "đoạn".
 - Biểu tượng: phương án C (vòng tiến độ quanh thánh giá), `icon-180/192/512.png`.
 
+## Hướng dẫn sử dụng (PDF)
+- `huong-dan/DocKTHangNgay_HuongDan_v1.pdf` (14 trang A4, cho người lớn tuổi, David chốt mẫu 10/12/2026): bìa + QR, giới thiệu, cài app iPhone/Android/máy tính, đăng ký, kế hoạch + hẹn báo thức bằng ứng dụng Đồng hồ (app không có nhắc giờ), báo cáo, cài đặt đọc, câu hỏi thường gặp. Link: `.../doc-kt-hang-ngay-web/huong-dan/DocKTHangNgay_HuongDan_v1.pdf`.
+- Nguồn `huong-dan/src/build.py` (HTML → PDF bằng Chromium; cần `fonts/` và `icon-*.png` của app: chép vào cùng thư mục khi dựng lại). Ảnh chụp app ở `src/shots/` (390×844, ×2), tọa độ nút ở `boxes*.json`. Đổi giao diện app thì chụp lại ảnh và tăng số phiên bản file.
+
 ## Quy trình mỗi phiên (harness)
 - **Startup Workflow** – đầu phiên: đọc file này → `./init.sh` (chạy `tests/smoke.py`; đỏ thì sửa trước) → đọc `feature_list.json`, `progress.md`, `session-handoff.md` → `git log --oneline -5` → chọn đúng 1 feature.
 - **One feature at a time** – mỗi lúc chỉ làm 1 feature. **Stay in scope** – không làm thêm ngoài phạm vi David đã chốt (scope).
