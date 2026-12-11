@@ -1,6 +1,6 @@
 # Bàn giao: Đọc KT Hằng Ngày – bản web (iPhone, Android, máy tính)
 
-Cập nhật: 10/12/2026.
+Cập nhật: 11/12/2026.
 
 ## Là gì
 App đọc Kinh Thánh 1925 theo kế hoạch hằng ngày, chạy trên trình duyệt (GitHub Pages: https://loducanh-spec.github.io/doc-kt-hang-ngay-web/). iPhone: mở bằng Safari → Chia sẻ → Thêm vào MH chính.
@@ -18,6 +18,7 @@ Có **tài khoản thành viên** (email/mật khẩu): mỗi người một k�
 - Đăng xuất xóa sạch dữ liệu trên máy (kể cả kế hoạch), dữ liệu vẫn còn trong tài khoản.
 - **4 tab** (26/11/2026): Kinh Thánh (`htab='today'`: phần đọc hôm nay + thẻ đọc sách giấy, không có phần báo cáo), Báo cáo, Kế hoạch (mục tiêu, số liệu năm, đoạn kế tiếp, tốc độ), Tài khoản (`htab='acct'`: thẻ đăng nhập `#rowAcct` đặt đầu trang qua `placeAcct()`, hồ sơ cá nhân, thông tin tài khoản khi đã đăng nhập). Tiêu đề đầu trang 1 dòng (`clamp`, `nowrap`). Chọn màu ảnh báo cáo bằng lưới ô màu (không dùng danh sách thả xuống vì chữ trong danh sách hệ thống không thu nhỏ được).
 - **Góp ý UI/UX đã làm (26/11/2026, David chọn):** đầu trang màu nâu óc chó `#4a3427`, dòng nhỏ "Đọc KT Hằng Ngày · ngày", tiêu đề lớn là tên tab (`#hTitle`); 4 tab có biểu tượng; chữ phụ sáng hơn (`--hm` pha `--uiInk`), nhãn nhỏ nhất 13px. Tab Kinh Thánh: dòng nhắc "Chưa đăng nhập" (`#hNudge`), nút "Mở Mục lục, đọc đoạn khác" (`#hToc`), nút "Đã đọc xong phần hôm nay" hỏi xác nhận; hướng dẫn lật trang (`readerHint()`) chỉ hiện lần đầu vào trang đọc. Tab Báo cáo: một nút "Lưu ảnh báo cáo · Chia sẻ" ở đầu → `openShare()` chọn kiểu ảnh (Bảng/Vòng tròn/Lịch tháng, nhớ ở `PL.rs`) và bộ màu (`PL.rc`); ảnh vòng tròn và lịch tháng cần họ tên. Tab Kế hoạch: Mục tiêu lên đầu, Số liệu năm thu gọn (`details.ybx`) khi đã khai. Tab Tài khoản: chưa đăng nhập chỉ có thẻ đăng nhập; đã đăng nhập thì 1 thẻ "Hồ sơ và tài khoản" (xem, nút "Sửa hồ sơ", tự mở ô nhập khi chưa có tên) + thẻ Đồng bộ/Đăng xuất ở cuối.
+- **Dàn trang theo dòng thật** (11/12/2026, chép từ kinh-thanh-web b47ee9d + fa0c076, rồi bổ sung cho nhiều ngôn ngữ): `measure()` dựng cả đoạn trong 1 cột ngay trong `#stage`, đo từng từ, gom thành dòng, xếp dòng vào trang (`cap=g.ch-padFix-2`); chiều cao thật mỗi dòng `lt/lb` tính cả nhãn ngôn ngữ, số câu, chữ Hán/Hàn; dấu xuống dòng trước bản dịch thứ hai ở đầu trang bị bỏ (trước đây tạo dòng trống làm cắt dòng cuối). Căn trái (bỏ căn đều), gạch nối không ngắt dòng `nb()`, `<i>` đo chữ không in nghiêng, `text-size-adjust:100%`, `loadFonts()` tải đủ phông trước khi đo, `checkFit()` tự dàn lại khi phát hiện tràn. Smoke test đo chân chữ thật so với khung trang.
 - Tô màu, ghi chú, tìm kiếm, Drive đang ẩn bằng CSS; `toggleSel()` trả về ngay.
 - Công cụ thử (dữ liệu mẫu, sang ngày mai, tới Khải-huyền 22, xóa dữ liệu): mở link có `#thu`.
 - Ảnh báo cáo: hiện ảnh để nhấn giữ lưu; nếu trình duyệt hỗ trợ chia sẻ file (iPhone Safari có) thì có nút "Chia sẻ…" `navigator.share({files:[file]})` KHÔNG truyền `title`/`text`: iOS gửi kèm title thành một tin nhắn chữ riêng ("Báo cáo đọc Kinh Thánh") sau ảnh (sửa 10/12/2026).

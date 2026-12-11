@@ -27,7 +27,7 @@
 :root[data-t=sepia]{--bg:#e8d6be;--page:#efdfcb;--ink:#3a2a20;--mute:#6a5142;--ui:#f6ead9;--ui2:#e6d2b9;--uiInk:#3a2a20;--acc:#8f3c20;--onAcc:#fff;--line:#dcc5aa;--hlA:.45}
 :root[data-f=noto]{--serif:'Noto Serif',Georgia,serif}:root[data-f=lora]{--serif:'Lora','Noto Serif',Georgia,serif}:root[data-f=bvp]{--serif:'Be Vietnam Pro',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+html,body{margin:0;height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -40,10 +40,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #flap{position:absolute;top:0;bottom:0;left:0;width:100%;display:none;pointer-events:none;transform-origin:0 0;will-change:transform;
   background:linear-gradient(to right,color-mix(in srgb,var(--page) 88%,#000) 0%,color-mix(in srgb,var(--page) 92%,#fff) 55%,color-mix(in srgb,var(--page) 80%,#fff) 90%,color-mix(in srgb,var(--page) 70%,#000) 100%)}
 .clip{position:absolute;left:22px;top:12px;overflow:hidden}
-.flow,.measure{font-family:var(--serif),'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','PingFang SC','Noto Serif SC','Noto Sans SC','Microsoft YaHei',serif;font-size:var(--fs);line-height:var(--lhpx,var(--lh));text-align:justify;hyphens:none;overflow-wrap:break-word}
-.measure{position:absolute;left:-9999px;top:0;visibility:hidden;overflow:hidden;column-gap:44px;column-fill:auto}.measure i{font-style:normal}
+.flow,.measure{font-family:var(--serif),'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','PingFang SC','Noto Serif SC','Noto Sans SC','Microsoft YaHei',serif;font-size:var(--fs);line-height:var(--lhpx,var(--lh));text-align:left;hyphens:none;overflow-wrap:break-word}
+.measure{position:absolute;left:-9999px;top:0;visibility:hidden;overflow:hidden;column-gap:44px;column-fill:auto}.measure i,.flow i{font-style:normal} /* thẻ <i> chỉ dùng để đo từng chữ, không được in nghiêng */
 .clip{contain:strict}
-.txt.cont{text-align-last:justify}.per.cont{text-align-last:auto}.per.cont .v:last-child{text-align-last:justify}
+
 .chh{break-inside:avoid;text-align:center;margin:.2em 0 .9em}
 .chh .bk{display:block;font-family:var(--sans);font-size:.56em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .chh .cn{display:block;font-size:2.3em;line-height:1.1;font-weight:600;color:var(--acc)}
@@ -391,29 +391,51 @@ function chWords(b,c){
   return Array.from({length:nv},(_,i)=>{let a=tk(vs[i],0);
     xs.forEach(x=>{const t2=x.v[i];if(!t2)return;const bb=tk(t2,1);if(set.lab)bb.unshift([x.lb,3,0]);a=a.concat(a.length?[['',2]]:[],bb)});return a});
 }
-const rt=t=>t[1]===3?'<b class="lt">'+esc(t[0])+'</b>':t[1]?'<em class="s2">'+esc(t[0])+'</em>':esc(t[0]);
+// Gạch nối trong từ (Ê-díp-tô, công-bình) thành gạch nối không ngắt dòng: từ không bị bẻ đôi giữa hai dòng/hai trang
+const nb=w=>esc(w).replace(/-/g,'\u2011');
+const rt=t=>t[1]===3?'<b class="lt">'+esc(t[0])+'</b>':t[1]?'<em class="s2">'+nb(t[0])+'</em>':nb(t[0]);
 const jn=(ts,f)=>ts.map((t,j)=>(j&&!t[2]&&t[1]!==2&&ts[j-1][1]!==2?' ':'')+f(t)).join('');
 function measure(b,c,g){
-  const m=document.createElement('div');m.className='measure';
-  Object.assign(m.style,{width:g.cw+'px',height:g.ch+'px',columnWidth:g.cw+'px'});
+  // Dàn trang theo DÒNG THẬT (giống bản 1925): dựng cả đoạn trong 1 cột rộng bằng trang, ngay trong vùng đọc,
+  // đo vị trí từng chữ, gom thành dòng, rồi xếp dòng vào trang; dòng không vừa trọn vẹn thì sang trang sau.
+  // Nhờ vậy không dòng nào bị cắt ngang ở chân trang.
+  const m=document.createElement('div');m.className='flow';
+  Object.assign(m.style,{position:'absolute',left:'22px',top:'12px',width:g.cw+'px',visibility:'hidden',pointerEvents:'none'});
   const words=chWords(b,c);
   const tok=t=>t[1]===2?'<br>':`<i>${rt(t)}</i>`;
   m.innerHTML=head(b,c)+`<p class="txt${set.per||BX.length?' per':''}">`+words.map((ws,i)=>ws.length?
-    `<span class="v"><sup>${vlabel(b,c,i+1)}</sup>`+jn(ws,tok)+' </span>':'').join('')+'</p>';
-  document.body.appendChild(m);
-  const left=m.getBoundingClientRect().left, step=g.cw+g.G;
-  const col=el=>{const r=el.getClientRects()[0];return r?Math.max(0,Math.floor((r.left-left+2)/step)):0};
-  const hp=col(m.firstChild), spans=m.querySelectorAll('.v'), wp=[];
-  let si=0;words.forEach(ws=>{if(!ws.length){wp.push([]);return}const is=[...spans[si++].getElementsByTagName('i')].map(col);let q=0;
-    /* dấu xuống dòng nằm cùng trang với từ kế tiếp */
-    const pos=ws.map(t=>t[1]===2?null:is[q++]);for(let j=pos.length-1;j>=0;j--)if(pos[j]===null)pos[j]=j+1<pos.length?pos[j+1]:(j?pos[j-1]:0);wp.push(pos)});
+    `<span class="v"><sup>${vlabel(b,c,i+1)}</sup>`+jn(ws,tok)+' </span>':'').join('')+'</p>'+
+    '<p class="txt" style="margin:0"><i>Ấy</i></p>';
+  ($('#stage')||document.body).appendChild(m);
+  const T0=m.getBoundingClientRect().top, L=parseFloat(getComputedStyle(m).lineHeight)||g.ch/20;
+  const probeP=m.lastChild, pr=probeP.firstChild.getBoundingClientRect(), pp=probeP.getBoundingClientRect();
+  const off=pr.top-pp.top, gb=pp.bottom-pr.bottom; // khoảng từ đỉnh dòng tới đỉnh chữ, từ chân chữ tới chân dòng (dòng thường)
+  // ys: đỉnh mỗi dòng (theo chữ đầu dòng); lt/lb: đỉnh/chân thật của dòng, tính cả nhãn ngôn ngữ, số câu, chữ Hán/Hàn cao hơn
+  const ys=[], lt=[], lb=[], wl=[]; // wl[i][j]: từ j của câu i nằm ở dòng nào (null: dấu xuống dòng)
+  const grow=(k,r)=>{if(!r||!r.height)return;lt[k]=Math.min(lt[k],r.top-T0-off);lb[k]=Math.max(lb[k],r.bottom-T0+gb)};
+  const spans=m.querySelectorAll('.v');let si=0;
+  words.forEach(ws=>{if(!ws.length){wl.push([]);return}
+    const sp=spans[si++],is=sp.getElementsByTagName('i');let q=0,first=-1;
+    const row=ws.map(t=>{if(t[1]===2)return null;const el=is[q++],rs=el.getClientRects(),r=rs[rs.length-1];const y=(r?r.top:0)-T0-off;
+      if(!ys.length||y>ys[ys.length-1]+L*0.5){ys.push(y);lt.push(y);lb.push(y+L)}
+      const k=ys.length-1;for(const x of rs)grow(k,x);const lab=el.querySelector('b.lt');if(lab)grow(k,lab.getBoundingClientRect());
+      if(first<0)first=k;return k});
+    const su=sp.querySelector('sup');if(su&&first>=0)grow(first,su.getBoundingClientRect());
+    wl.push(row)});
   m.remove();
+  // xếp dòng vào trang: dòng nào chân dòng vượt quá chiều cao trang thì sang trang sau
+  const lp=[];let page=0,start=0;const cap=g.ch-padFix-2; // chừa 2px cho đuôi chữ (g, y, p); padFix: phần chừa thêm khi phát hiện trang thực tế bị tràn (tự sửa)
+  ys.forEach((y,k)=>{if(lb[k]-start>cap+0.5&&k>0&&lp[k-1]===page){page++;start=lt[k]}lp.push(page)});
+  const hp=0, wp=wl.map(row=>{const pos=row.map(k=>k===null?null:lp[k]);
+    /* dấu xuống dòng nằm cùng trang với từ kế tiếp */
+    for(let j=pos.length-1;j>=0;j--)if(pos[j]===null)pos[j]=j+1<pos.length?pos[j+1]:(j?pos[j-1]:0);return pos});
   const n=Math.max(1,hp+1,...wp.map(a=>a.length?a[a.length-1]+1:1));
   const parts=Array.from({length:n},()=>[]), vp=[0];
   words.forEach((ws,i)=>{const v=i+1,k=b+'.'+c+'.'+v,h=hl[k],cls='v'+(h&&h.c?' '+h.c:'');
     vp.push(wp[i].length?wp[i][0]:vp[vp.length-1]);
     let p0=-1,buf=[];
     const flush=(p,last)=>{if(p<0)return;const first=p===(wp[i][0]||0);
+      while(buf.length&&buf[0][1]===2)buf.shift(); // dấu xuống dòng ở đầu trang (trước bản dịch thứ hai) bỏ đi, không tạo dòng trống làm đẩy chữ xuống
       const txt=jn(buf,t=>t[1]===2?'<br>':rt(t));
       parts[p].push({html:`<span class="${cls}" data-k="${k}" data-v="${v}"${last?' data-e="1"':''}>${first?`<sup>${vlabel(b,c,v)}</sup>`:''}${txt}${last&&h&&h.n?'<span class="nt">✎</span>':''} </span>`,cont:!last})};
     ws.forEach((w,j)=>{const p=wp[i][j];if(p!==p0){flush(p0,false);buf=[];p0=p}buf.push(w)});
@@ -447,7 +469,26 @@ function build(b,c,anchor){   // anchor: {v} hoặc {page:'last'}
   else if(anchor&&anchor.v)idx=cur.start+(cur.vp[anchor.v]||0);
   pos.b=b;pos.c=c;showIdle();afterMove();
 }
-function showIdle(){render(pgT,idx);pgT.style.clipPath='none';pgU.style.display='none';flap.style.display=shU.style.display=shT.style.display='none'}
+function showIdle(){render(pgT,idx);pgT.style.clipPath='none';pgU.style.display='none';flap.style.display=shU.style.display=shT.style.display='none';checkFit()}
+/* Tự động dàn lại (giống bản 1925): nếu trang đang hiện có chữ tràn quá chân trang (vd phông chữ tải xong sau khi đo)
+   thì đo lại; nếu vẫn tràn thì chừa thêm khoảng dưới rồi dàn lại. */
+let padFix=0, fitTries=0, fitT=null, ALLCH='';
+/* Tải đủ mọi phần (subset) của phông chữ cho toàn bộ ký tự có trong Kinh Thánh 1925, trước khi đo trang */
+function loadFonts(ff){
+  if(!document.fonts)return Promise.resolve();
+  if(!ALLCH){const seen=new Set('0123456789\u2011–-…'),add=t=>{for(const ch of t)seen.add(ch)};
+    VB.forEach(bk=>{add(bk[0]);bk[2].forEach(ch=>ch.forEach(v=>v&&add(v)))});ALLCH=[...seen].join('')}
+  return Promise.all([document.fonts.load('400 20px "'+ff+'"',ALLCH),document.fonts.load('600 20px "'+ff+'"',ALLCH),
+    document.fonts.load('600 12px "Be Vietnam Pro"',ALLCH)]).catch(()=>{});
+}
+function checkFit(){clearTimeout(fitT);fitT=setTimeout(()=>{
+  if(set.mode==='scroll'||anim||drag||!G)return;const f=pgT.querySelector('.flow');if(!f)return;
+  const over=f.scrollHeight-G.ch;
+  if(over<=1){fitTries=0;return}
+  if(fitTries>=3)return;            // tránh lặp vô hạn
+  fitTries++;if(fitTries>1)padFix=Math.min(G.ch/3,padFix+over+2);
+  const w=winOf(idx),v=firstVerse(w,idx-w.start);build(pos.b,pos.c,{v});
+},60)}
 function winOf(p){return win.find(w=>p>=w.start&&p<w.start+w.n)}
 function firstVerse(w,ip){let v=1;for(let i=1;i<w.vp.length;i++){if(w.vp[i]===ip)return i;if(w.vp[i]<ip)v=i}return v}
 function settle(){ // sau khi lật: nếu đã sang chương khác thì dựng lại cửa sổ 3 chương quanh chương mới (không hiện ra)
@@ -662,7 +703,7 @@ $('#bSet').addEventListener('click',syncLangSel);
 $('#segTheme').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;set.t=b.dataset.v;applySettings()};
 const FF={literata:'Literata',noto:'Noto Serif',lora:'Lora',bvp:'Be Vietnam Pro'};
 $('#segFont').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===set.ff)return;set.ff=b.dataset.v;applySettings();
-  const f=FF[set.ff];(document.fonts?Promise.all([document.fonts.load('400 20px "'+f+'"','Đức Chúa Trời'),document.fonts.load('600 20px "'+f+'"','Đức')]).catch(()=>{}):Promise.resolve()).then(relayout)};
+  const f=FF[set.ff];loadFonts(f).then(relayout)};
 const relayout=()=>{applySettings();build(pos.b,pos.c,{v:pos.v})};
 const setFs=n=>{n=Math.max(14,Math.min(40,n));if(n===set.fs)return;set.fs=n;relayout()};
 $('#mFsUp').onclick=()=>setFs(set.fs+1);$('#mFsDn').onclick=()=>setFs(set.fs-1);
@@ -1117,7 +1158,7 @@ async function renderAbout(){
       <dt>Tính năng</dt><dd><small>Lật trang cong giấy · tô 4 màu và ghi chú · tìm kiếm có dấu/không dấu · đọc thành tiếng (chạy nền trên Android) · 3 nền màu · lịch sử đọc · sao lưu, đồng bộ.</small></dd>
     </dl></div>`;
 }
-const WEB_UPDATED='10/12/2026 (bản 2)';
+const WEB_UPDATED='11/12/2026';
 
 /* ---------- Nút Back của Android ---------- */
 if(AppP)AppP.addListener('backButton',()=>{
@@ -1654,7 +1695,13 @@ fetch('vie1925.json').then(r=>r.json()).then(d=>{
   const extra=[Promise.all(set.langs.map(k=>loadLang(k).catch(()=>null))).then(ds=>{
     const ok=set.langs.filter((k,i)=>ds[i]);set.langs=ok.length?ok:['vi'];set.lang=set.langs[0];
     B=LDATA[set.langs[0]];BX=set.langs.slice(1).map(code=>({code,d:LDATA[code]}))})];
-  Promise.all([...extra,document.fonts&&document.fonts.ready?document.fonts.ready:0]).then(ready);
+  // Chờ phông chữ đang dùng tải xong rồi mới đo trang (đo bằng phông dự phòng sẽ ngắt dòng sai). Tối đa 3 giây.
+  const ff=(typeof FF!=='undefined'&&FF[set.ff])||'Literata';
+  const fl=loadFonts(ff);let fontsOK=false,built=false;
+  fl.then(()=>{fontsOK=true;if(built&&G&&set.mode!=='scroll'){const w=winOf(idx);if(w)build(pos.b,pos.c,{v:firstVerse(w,idx-w.start)})}}); // phông tải xong muộn: dàn lại
+  Promise.all([...extra,Promise.race([fl,new Promise(r=>setTimeout(r,3000))])]).then(()=>{built=!fontsOK;ready()});
+  if(document.fonts){let lfT;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(lfT);lfT=setTimeout(()=>{ // phông vừa tải thêm: dàn lại, giữ nguyên câu đang đọc
+    if(!G||anim||drag||set.mode==='scroll')return;const w=winOf(idx);if(w)build(pos.b,pos.c,{v:firstVerse(w,idx-w.start)})},150)})}
 }).catch(()=>{$('#loading').textContent='Không tải được dữ liệu Kinh Thánh.'});
 }
 </script>

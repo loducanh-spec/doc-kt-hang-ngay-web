@@ -134,6 +134,22 @@ with sync_playwright() as p:
       return [0,8,17,24,33].map(at)})()""")
     check(px[0] == px[2] and px[1] == px[3] and px[0] != px[1] and px[4] == '255,255,255', 'ngày đọc 1/3 cùng màu, 2/4 màu kia, ngày nghỉ không tính, chưa đọc màu trắng', px)
     check(not errs, 'không có lỗi JavaScript (màu luân phiên)', errs[:3]); pg.close()
+    # Không cắt dòng ở chân trang (lật trang): đo chân chữ thật so với khung trang, nhiều cỡ chữ, kiểu chữ và 1–4 ngôn ngữ
+    print('== Chân trang không bị cắt chữ')
+    CUT = """(()=>{const c=document.querySelector('#pgT .clip');if(!c)return null;const cb=c.getBoundingClientRect().bottom;
+      const rg=document.createRange();rg.selectNodeContents(c);let m=0;[...rg.getClientRects()].forEach(r=>{if(r.height)m=Math.max(m,r.bottom)});
+      return [Math.round(m-cb),document.getElementById('stBook').textContent+' tr.'+document.getElementById('stPage').textContent]})()"""
+    for W, H, fs, ff, langs, ps in [(390, 844, 28, 'noto', ['vi'], (9, 11, 20)), (360, 760, 21, 'literata', ['vi'], (18, 118, 1)), (390, 844, 24, 'literata', ['vi', 'en'], (9, 12, 1)), (390, 844, 22, 'bvp', ['vi', 'zh', 'ko'], (9, 11, 1))]:
+        pg = br.new_page(viewport={'width': W, 'height': H}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(URL.replace('index.html', 'README.md'))
+        pg.evaluate("a=>{localStorage.clear();localStorage.setItem('dkt.set',a[0]);localStorage.setItem('dkt.pos',a[1])}", [json.dumps({'fs': fs, 'ff': ff, 'langs': langs, 'mode': 'page'}), json.dumps({'b': ps[0], 'c': ps[1], 'v': ps[2]})])
+        pg.goto(URL); pg.wait_for_timeout(3500); pg.evaluate("document.getElementById('pHome').classList.remove('on')"); pg.wait_for_timeout(300)
+        bad = []
+        for _ in range(20):
+            o = pg.evaluate(CUT)
+            if o and o[0] > 0: bad.append(o)
+            swipe(pg, W, H)
+        check(not bad and not errs, f'{W}px cỡ {fs} {ff} {"+".join(langs)}: 20 trang không cắt dòng', bad[:3] or errs[:2]); pg.close()
     br.close()
 srv.shutdown()
 print('\nKẾT QUẢ:', 'ĐẠT' if not FAIL else f'{len(FAIL)} mục lỗi: ' + '; '.join(FAIL))

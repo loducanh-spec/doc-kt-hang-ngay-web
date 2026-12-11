@@ -120,6 +120,17 @@
       ],
       "status": "done",
       "evidence": "smoke: kiểm tra tĩnh navigator.share không có title/text; cần David thử lại trên iPhone"
+    },
+    {
+      "id": "feat-013",
+      "name": "Không cắt dòng ở chân trang",
+      "description": "Dàn trang theo dòng thật như bản 1925 v sau 10/12; bổ sung cho 2–4 ngôn ngữ",
+      "dependencies": [
+        "feat-001",
+        "feat-008"
+      ],
+      "status": "done",
+      "evidence": "smoke: 4 cấu hình × 20 trang, chân chữ không vượt khung (bản cũ cắt 2–6 trang/cấu hình); chưa thử được WebKit"
     }
   ]
 }
